@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EVENTS } from './data/events';
 import Navbar from './components/Navbar';
+import HeroSection from './components/HeroSection';
 import SearchBar from './components/SearchBar';
 import FeaturedEvent from './components/FeaturedEvent';
 import CategoryFilters from './components/CategoryFilters';
@@ -166,6 +167,9 @@ export default function App() {
         activeNav={activeNav}
         onSelectNav={handleSelectNav}
       />
+
+      {/* Full-Width Cinematic Hero Section */}
+      <HeroSection onExploreEvents={handleScrollToEvents} />
 
       <main className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
         {/* Search Bar & Trending in Campus Dropdown */}
