@@ -56,6 +56,24 @@ College workshops, club recruitments, competitions, fests, and other activities 
 - Smooth transitions between poster and video previews.
 - Dedicated event highlight details.
 
+### 8. WebGL2 Ink Theme Transition (Dark Mode Default)
+- **Dark mode by default** with a crisp monochrome palette and zero light-mode flash on load.
+- **Liquid Ink Spread Animation**: Clicking the theme toggle triggers a custom **WebGL2 fragment shader** (domain-warped FBM noise with organic tendrils) paired with the **View Transitions API** (`document.startViewTransition`), radiating outward from the exact click origin.
+- Automatically respects `prefers-reduced-motion` and gracefully falls back on unsupported browsers.
+
+## Animations & Screenshots
+
+### Default Dark Mode & Hero Carousel
+![Campus Hub Dark Mode Hero](docs/screenshots/hero-dark.png)
+
+### WebGL2 Liquid Ink Theme Transition (Dark ↔ Light)
+| Mid-Transition Ink Spread | Light Mode Completed |
+|---|---|
+| ![WebGL2 Ink Theme Transition](docs/screenshots/ink-transition.png) | ![Campus Hub Light Mode](docs/screenshots/hero-light.png) |
+
+### Hover-to-Expand Video Reels (`Highlights from Campus`)
+![Campus Highlights Hover Video](docs/screenshots/campus-highlights.png)
+
 ## Design Philosophy
 
 Campus Hub focuses on a clean, modern, and intuitive user experience.
@@ -76,6 +94,7 @@ The planned frontend stack includes:
 - Tailwind CSS — Styling and responsive layouts.
 - JavaScript — Application logic and interactions.
 - Lucide React — Icons.
+- WebGL2 & View Transitions API — Organic liquid-ink dark/light theme transition shader.
 - HTML5 Video — Local event video previews.
 - CSS Animations — Hover effects, transitions, and 3D card interactions.
 
@@ -115,6 +134,10 @@ campus-hub/
 │   ├── data/
 │   │   ├── events.js
 │   │   └── clubs.js
+│   │
+│   ├── utils/
+│   │   ├── eventStatus.js
+│   │   └── inkThemeTransition.js
 │   │
 │   ├── App.jsx
 │   └── main.jsx
