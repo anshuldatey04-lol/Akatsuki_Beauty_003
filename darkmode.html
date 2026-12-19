@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ink theme transition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #e8472b;
+    --serif: "Bodoni Moda", "Didot", "Playfair Display", Georgia, serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0a0a0d;
+    --fg: #f3f0ea;
+    --muted: #9a978f;
+    --line: rgba(243, 240, 234, .14);
+    --card: #15151a;
+    --card-2: #1a1a1f;
+    --btn-bg: #f3f0ea;
+    --btn-fg: #0a0a0d;
+    --arc: #2a2a30;
+    --base: #0a0a0d;
+  }
+  :root[data-theme="light"] {
+    --bg: #f1efea;
+    --fg: #0e0e10;
+    --muted: #6b6963;
+    --line: rgba(14, 14, 16, .12);
+    --card: #e6e3da;
+    --card-2: #dcdad4;
+    --btn-bg: #0e0e10;
+    --btn-fg: #f1efea;
+    --arc: #c9c7c1;
+    --base: #0e0e10;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  html { color-scheme: dark; }
+  html[data-theme="light"] { color-scheme: light; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* ---------- page ---------- */
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 80px; }
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 28px 0; }
+  .brand { font-family: var(--serif); font-weight: 400; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .brand::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .links { display: flex; align-items: center; gap: 26px; font-size: 13px; color: var(--muted); }
+  .links a { color: inherit; text-decoration: none; }
+  .links a.on { color: var(--fg); }
+
+  #toggle {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1.5px solid var(--accent); background: transparent; color: var(--fg);
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+    transition: transform .2s ease;
+  }
+  #toggle:hover { transform: scale(1.08); }
+  #toggle:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+  #toggle svg { width: 16px; height: 16px; }
+
+  .status { margin-top: 72px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2fbf71; }
+
+  h1 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(44px, 8vw, 92px); line-height: .98; letter-spacing: -.035em;
+    margin-top: 26px; max-width: 12.5em;
+  }
+  h1 em { color: var(--accent); font-style: italic; }
+
+  .lede { margin-top: 36px; max-width: 520px; font-size: 15px; line-height: 1.7; color: var(--muted); }
+  .cta { margin-top: 32px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .btn {
+    background: var(--btn-bg); color: var(--btn-fg); font-weight: 600; font-size: 13px;
+    padding: 13px 22px; border-radius: 999px; text-decoration: none;
+  }
+  .mail { font-size: 13px; color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+
+  .sec-head { margin-top: 80px; padding-bottom: 14px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; }
+  .sec-head h2 { font-family: var(--serif); font-weight: 400; font-size: 18px; }
+  .sec-head span { font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+
+  .grid { margin-top: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .links a:not(.on) { display: none; } }
+  .card { background: var(--card); border-radius: 8px; aspect-ratio: 1.05; overflow: hidden; position: relative; }
+  .card svg { width: 100%; height: 100%; display: block; }
+  .card.type { background: var(--card-2); display: flex; flex-direction: column; justify-content: space-between; padding: 22px; }
+  .card.type b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(90px, 12vw, 140px); line-height: 1; }
+  .card.type small { font-size: 10px; letter-spacing: .12em; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+
+  /* ---------- tap marker ---------- */
+  .ping {
+    position: fixed; z-index: 50; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+    border-radius: 50%; border: 2px solid var(--accent); pointer-events: none;
+    animation: ping .7s ease-out forwards;
+  }
+  @keyframes ping { to { transform: scale(4); opacity: 0; } }
+
+  /* ---------- view transition: new theme sits on top, masked by the ink ---------- */
+  ::view-transition-group(root),
+  ::view-transition-image-pair(root) { animation: none; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-old(root) { z-index: 1; }
+  ::view-transition-new(root) { z-index: 2; }
+
+  /* ---------- controls panel ---------- */
+  #panel {
+    position: fixed; left: 16px; bottom: 16px; width: 224px; z-index: 100;
+    background: #121216; color: #f3f0ea; border: 1px solid rgba(255,255,255,.1);
+    border-radius: 10px; padding: 12px 14px 10px; font-size: 11px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.4);
+  }
+  #panel.hidden { display: none; }
+  #panel header { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 8px; }
+  #panel header span { color: #77747c; font-weight: 400; }
+  .row { margin-bottom: 7px; }
+  .row label { display: flex; justify-content: space-between; color: #bdbac2; }
+  .row label output { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .row input[type=range] { width: 100%; accent-color: var(--accent); height: 14px; margin: 0; }
+  .chk { display: flex; align-items: center; gap: 7px; color: #bdbac2; margin: 4px 0; }
+  .chk input { accent-color: var(--accent); }
+  .btns { display: flex; gap: 6px; margin-top: 8px; }
+  .btns button {
+    flex: 1; border: 0; border-radius: 6px; padding: 8px; font: 600 11px var(--sans); cursor: pointer;
+    background: var(--accent); color: #fff;
+  }
+  .btns button.ghost { flex: 0 0 auto; background: #26262c; color: #f3f0ea; padding: 8px 12px; }
+  .keys { margin-top: 8px; color: #77747c; font-size: 10px; }
+  .keys kbd { background: #26262c; border-radius: 3px; padding: 0 4px; color: #bdbac2; font: inherit; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand">Inkwell</div>
+    <div class="links">
+      <a class="on" href="#">Work</a><a href="#">About</a><a href="#">Journal</a><a href="#">Contact</a>
+      <button id="toggle" aria-label="Toggle theme" title="Toggle theme (T)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="status">Independent product designer · Lisbon · Booking spring 2027</div>
+  <h1>Designing quiet interfaces for <em>loud</em> ideas.</h1>
+  <p class="lede">I help early-stage teams turn tangled products into calm, legible tools — from first sketch to shipped design system. Previously design lead at a Series B fintech and a small type foundry.</p>
+  <div class="cta"><a class="btn" href="#">See selected work &rarr;</a><a class="mail" href="#">hello@example.com</a></div>
+
+  <div class="sec-head"><h2>Selected work</h2><span>2023 — 2026</span></div>
+  <div class="grid">
+    <div class="card">
+      <svg viewBox="0 0 200 190" preserveAspectRatio="xMidYMid slice">
+        <circle cx="100" cy="78" r="30" fill="#e8472b"/>
+        <ellipse cx="100" cy="170" rx="120" ry="58" fill="var(--arc)"/>
+        <ellipse cx="100" cy="196" rx="120" ry="50" fill="var(--base)"/>
+      </svg>
+    </div>
+    <div class="card type"><b>Ff</b><small>FIELD NOTES · VOL. 04</small></div>
+    <div class="card">
+      <svg viewBox="0 0 200 190">
+        <g fill="none" stroke="var(--muted)" stroke-opacity=".25">
+          <circle cx="100" cy="95" r="88"/><circle cx="100" cy="95" r="72"/>
+        </g>
+        <circle cx="100" cy="95" r="52" fill="none" stroke="#e8472b" stroke-width="3"/>
+        <circle cx="100" cy="95" r="22" fill="var(--fg)"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<aside id="panel">
+  <header>Ink controls <span id="gl-label">WebGL2</span></header>
+  <div class="row"><label>Duration <output></output></label><input id="dur" type="range" min="0.8" max="6" step="0.1" value="4"></div>
+  <div class="row"><label>Tendrils <output></output></label><input id="tend" type="range" min="0" max="4" step="0.05" value="2.5"></div>
+  <div class="row"><label>Noise scale <output></output></label><input id="scale" type="range" min="0.5" max="5" step="0.05" value="2.5"></div>
+  <div class="row"><label>Edge softness <output></output></label><input id="soft" type="range" min="0" max="12" step="0.1" value="1.4"></div>
+  <div class="row"><label>Drift speed <output></output></label><input id="drift" type="range" min="0" max="3" step="0.05" value="1"></div>
+  <label class="chk"><input id="slow" type="checkbox"> Slow motion 0.25×</label>
+  <label class="chk"><input id="marker" type="checkbox" checked> Tap marker (auto mode)</label>
+  <div class="btns"><button id="replay">Replay last click</button><button id="reset" class="ghost">Reset</button></div>
+  <div class="keys"><kbd>D</kbd> panel · <kbd>T</kbd> toggle · <kbd>R</kbd> replay</div>
+</aside>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const root = document.documentElement;
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ------------------------------------------------------------------ settings */
+  const DEFAULTS = { dur: 4, tend: 2.5, scale: 2.5, soft: 1.4, drift: 1, slow: false, marker: true };
+  const S = { ...DEFAULTS };
+  const fmt = { dur: v => v.toFixed(2) + "s", tend: v => v.toFixed(2), scale: v => v.toFixed(2), soft: v => v.toFixed(1) + "px", drift: v => v.toFixed(2) };
+
+  function syncUI() {
+    for (const k of Object.keys(fmt)) {
+      const el = $("#" + k);
+      el.value = S[k];
+      el.parentElement.querySelector("output").textContent = fmt[k](+S[k]);
+    }
+    $("#slow").checked = S.slow;
+    $("#marker").checked = S.marker;
+  }
+  for (const k of Object.keys(fmt)) {
+    $("#" + k).addEventListener("input", (e) => { S[k] = +e.target.value; syncUI(); });
+  }
+  $("#slow").addEventListener("change", (e) => (S.slow = e.target.checked));
+  $("#marker").addEventListener("change", (e) => (S.marker = e.target.checked));
+  $("#reset").addEventListener("click", () => { Object.assign(S, DEFAULTS); syncUI(); });
+  syncUI();
+
+  /* ------------------------------------------------------------------ WebGL2 ink mask */
+  const MASK_W = 480; // low-res mask, stretched to the viewport (gives a free soft edge)
+  const canvas = document.createElement("canvas");
+  const gl = canvas.getContext("webgl2", { premultipliedAlpha: false, preserveDrawingBuffer: true, alpha: true });
+
+  const VS = `#version 300 es
+  in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+
+  const FS = `#version 300 es
+  precision highp float;
+  uniform vec2  uRes;     // mask size (px)
+  uniform vec2  uOrigin;  // click point, 0..1 (y down)
+  uniform float uAspect;  // viewport w / h
+  uniform float uProg;    // 0..1
+  uniform float uTend;    // tendril amplitude
+  uniform float uScale;   // noise frequency
+  uniform float uSoft;    // edge softness, in viewport-height units
+  uniform float uTime;    // drifting time
+  uniform float uMaxD;    // distance to farthest corner, in viewport-height units
+  out vec4 o;
+
+  float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float noise(vec2 p){
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3. - 2. * f);
+    return mix(mix(hash(i), hash(i + vec2(1,0)), f.x),
+               mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y);
+  }
+  float fbm(vec2 p){
+    float a = .5, s = 0.;
+    for (int i = 0; i < 5; i++){ s += a * noise(p); p = p * 2.03 + 17.7; a *= .5; }
+    return s;
+  }
+
+  void main(){
+    vec2 uv = gl_FragCoord.xy / uRes; uv.y = 1. - uv.y;
+    vec2 p = (uv - uOrigin) * vec2(uAspect, 1.);         // height units, origin at click
+    float d = length(p);
+
+    // domain-warped fbm -> veiny, liquid shape
+    vec2 q = p * uScale * 1.4;
+    vec2 w = vec2(fbm(q + vec2(0., uTime * .6)), fbm(q + vec2(5.2, 1.3) - uTime * .45));
+    float n = fbm(q + 2.2 * w);
+    float ridge = 1. - abs(2. * n - 1.);                  // sharp ridges become tendrils
+    float disp = (n - .5) * .9 + (ridge - .5) * .7;
+    float fine = (noise(q * 5. + uTime) - .5);            // splatter speckle
+
+    float amp = uTend * .13;
+    float ramp = smoothstep(0., .12, uProg);              // start as a clean drop
+    float f = d + amp * disp * ramp + .018 * fine * ramp * min(uTend, 1.5);
+
+    float reach = uProg * (uMaxD + amp * 1.4 + .05);
+    float cov = 1. - smoothstep(reach - uSoft, reach + uSoft, f);
+    o = vec4(0., 0., 0., cov);
+  }`;
+
+  let prog, uni = {};
+  if (gl) {
+    const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    try {
+      prog = gl.createProgram();
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, "p");
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      for (const n of ["uRes","uOrigin","uAspect","uProg","uTend","uScale","uSoft","uTime","uMaxD"]) uni[n] = gl.getUniformLocation(prog, n);
+    } catch (e) { console.warn("Ink shader failed:", e); }
+  }
+  const CAN_INK = !!(gl && prog && document.startViewTransition && !REDUCED);
+  if (!CAN_INK) $("#gl-label").textContent = REDUCED ? "reduced motion" : "fallback";
+
+  const maskStyle = document.createElement("style");
+  document.head.appendChild(maskStyle);
+
+  function renderMask(progress, originPx, time) {
+    const vw = innerWidth, vh = innerHeight;
+    const w = MASK_W, h = Math.max(2, Math.round(MASK_W * vh / vw));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+
+    const ox = originPx.x / vw, oy = originPx.y / vh, aspect = vw / vh;
+    const far = Math.hypot(Math.max(ox, 1 - ox) * aspect, Math.max(oy, 1 - oy));
+
+    gl.uniform2f(uni.uRes, w, h);
+    gl.uniform2f(uni.uOrigin, ox, oy);
+    gl.uniform1f(uni.uAspect, aspect);
+    gl.uniform1f(uni.uProg, progress);
+    gl.uniform1f(uni.uTend, S.tend);
+    gl.uniform1f(uni.uScale, S.scale);
+    gl.uniform1f(uni.uSoft, Math.max(S.soft, 0.4) / vh);
+    gl.uniform1f(uni.uTime, time);
+    gl.uniform1f(uni.uMaxD, far);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    return canvas.toDataURL("image/png");
+  }
+
+  // Decode the mask BEFORE it is applied; an undecoded mask-image is ignored and flashes the unmasked page.
+  async function applyMask(progress, originPx, time) {
+    const url = renderMask(progress, originPx, time);
+    const img = new Image();
+    img.src = url;
+    try { await img.decode(); } catch {}
+    maskStyle.textContent =
+      `::view-transition-new(root){-webkit-mask-image:url(${url});mask-image:url(${url});` +
+      `-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;}`;
+  }
+
+  /* ------------------------------------------------------------------ theme + transition */
+  const KEY = "ink-theme";
+  const setTheme = (t) => { root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch {} };
+  try { const saved = localStorage.getItem(KEY); if (saved) root.dataset.theme = saved; } catch {}
+
+  const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) * .35 + t * .65; // soft in-out
+  let busy = false, lastOrigin = null;
+
+  function ping(x, y) {
+    const el = document.createElement("div");
+    el.className = "ping"; el.style.left = x + "px"; el.style.top = y + "px";
+    document.body.appendChild(el);
+    el.addEventListener("animationend", () => el.remove());
+  }
+
+  async function switchTheme(origin) {
+    if (busy) return;
+    lastOrigin = origin;
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    if (S.marker) ping(origin.x, origin.y);
+
+    if (!CAN_INK) { setTheme(next); return; }
+
+    busy = true;
+    await applyMask(0, origin, 0);               // fully hidden before the snapshot appears
+    const vt = document.startViewTransition(() => setTheme(next));
+    try { await vt.ready; } catch { busy = false; maskStyle.textContent = ""; return; }
+
+    const dur = S.dur * (S.slow ? 4 : 1) * 1000;
+    // A view transition ends as soon as its pseudo-element animations end. We drive the mask
+    // ourselves, so keep it alive with a no-op animation of the same length.
+    const keepAlive = root.animate({ opacity: [1, 1] }, { duration: dur + 500, pseudoElement: "::view-transition-new(root)" });
+    const t0 = performance.now();
+    let drift = 0, last = t0;
+
+    await new Promise((resolve) => {
+      const frame = async (now) => {
+        drift += ((now - last) / 1000) * S.drift; last = now;
+        const t = Math.min(1, (now - t0) / dur);
+        await applyMask(ease(t), origin, drift);
+        if (t < 1) requestAnimationFrame(frame); else resolve();
+      };
+      requestAnimationFrame(frame);
+    });
+
+    maskStyle.textContent = "";                  // new theme fully revealed
+    keepAlive.finish();
+    try { await vt.finished; } catch {}
+    busy = false;
+  }
+
+  const btnOrigin = () => { const r = $("#toggle").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+
+  $("#toggle").addEventListener("click", (e) => {
+    const o = e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : btnOrigin();
+    switchTheme(o);
+  });
+  // "auto mode": any click on the page (outside the panel) can also trigger it
+  $("#replay").addEventListener("click", () => switchTheme(lastOrigin || btnOrigin()));
+
+  addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea")) return;
+    const k = e.key.toLowerCase();
+    if (k === "d") $("#panel").classList.toggle("hidden");
+    if (k === "t") switchTheme(btnOrigin());
+    if (k === "r") switchTheme(lastOrigin || btnOrigin());
+  });
+})();
+</script>
+</body>
+</html>
