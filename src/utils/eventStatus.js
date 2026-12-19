@@ -18,3 +18,13 @@ export function getEventStatus(event, now = new Date()) {
 export function isEventExpired(event, now = new Date()) {
   return getEventStatus(event, now) === 'expired';
 }
+
+const STATUS_PRIORITY = {
+  ongoing: 0,
+  upcoming: 1,
+  expired: 2,
+};
+
+export function getEventStatusPriority(event, now = new Date()) {
+  return STATUS_PRIORITY[getEventStatus(event, now)] ?? 1;
+}

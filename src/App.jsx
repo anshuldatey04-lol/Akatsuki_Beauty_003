@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EVENTS } from './data/events';
 import { CLUBS } from './data/clubs';
-import { getEventStatus, isEventExpired } from './utils/eventStatus';
+import { getEventStatus, getEventStatusPriority, isEventExpired } from './utils/eventStatus';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import SearchBar from './components/SearchBar';
@@ -86,7 +86,7 @@ export default function App() {
 
   const featuredEvent = useMemo(
     () =>
-      EVENTS.find((e) => !isEventExpired(e) && e.id === 'gdg-winter-buildathon') ||
+      EVENTS.find((e) => e.isFeatured && !isEventExpired(e)) ||
       EVENTS.find((e) => !isEventExpired(e)) ||
       EVENTS[0],
     []
@@ -108,7 +108,7 @@ export default function App() {
     []
   );
 
-  // Search results for dropdown (filters by query + selectedCategory)
+  // Search results for dropdown (filters by query + selectedCategory, active first)
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return EVENTS.filter((event) => {
@@ -123,10 +123,10 @@ export default function App() {
         event.venue.toLowerCase().includes(q) ||
         event.shortDescription.toLowerCase().includes(q)
       );
-    });
+    }).sort((a, b) => getEventStatusPriority(a) - getEventStatusPriority(b));
   }, [searchQuery, selectedCategory]);
 
-  // Filtered & sorted events for All Events grid (includes status filter)
+  // Filtered & sorted events for All Events grid (live & upcoming first, expired at bottom)
   const filteredAndSortedEvents = useMemo(() => {
     const list = searchResults.filter((event) => {
       if (selectedStatus === 'All') return true;
@@ -137,17 +137,26 @@ export default function App() {
       return true;
     });
 
-    if (sortBy === 'upcoming') {
-      list.sort((a, b) => new Date(a.dateSort) - new Date(b.dateSort));
-    } else if (sortBy === 'most-interested') {
-      list.sort((a, b) => {
+    list.sort((a, b) => {
+      const priorityDiff = getEventStatusPriority(a) - getEventStatusPriority(b);
+      if (priorityDiff !== 0) return priorityDiff;
+
+      if (sortBy === 'upcoming') {
+        const aExpired = isEventExpired(a);
+        return aExpired
+          ? new Date(b.endAt) - new Date(a.endAt)
+          : new Date(a.dateSort) - new Date(b.dateSort);
+      }
+      if (sortBy === 'most-interested') {
         const countA = a.interestedCount + (interestedIds.has(a.id) ? 1 : 0);
         const countB = b.interestedCount + (interestedIds.has(b.id) ? 1 : 0);
         return countB - countA;
-      });
-    } else if (sortBy === 'recently-added') {
-      list.sort((a, b) => new Date(b.addedAt) - new Date(a.addedAt));
-    }
+      }
+      if (sortBy === 'recently-added') {
+        return new Date(b.addedAt) - new Date(a.addedAt);
+      }
+      return 0;
+    });
 
     return list;
   }, [searchResults, selectedStatus, sortBy, interestedIds]);
