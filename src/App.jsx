@@ -169,7 +169,13 @@ export default function App() {
       />
 
       {/* Full-Width Cinematic Hero Section */}
-      <HeroSection onExploreEvents={handleScrollToEvents} />
+      <HeroSection
+        onExploreEvents={handleScrollToEvents}
+        onSeeDetails={(eventId) => {
+          const target = EVENTS.find((e) => e.id === eventId);
+          if (target) setSelectedEvent(target);
+        }}
+      />
 
       <main className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
         {/* Search Bar & Trending in Campus Dropdown */}
