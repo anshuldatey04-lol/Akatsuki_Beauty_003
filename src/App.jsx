@@ -9,6 +9,7 @@ import FeaturedEvent from './components/FeaturedEvent';
 import CategoryFilters from './components/CategoryFilters';
 import EventGrid from './components/EventGrid';
 import PastEventsSection from './components/PastEventsSection';
+import CampusHighlights from './components/CampusHighlights';
 import ClubsPage from './components/ClubsPage';
 import ClubDetailsPage from './components/ClubDetailsPage';
 import EventDetailsModal from './components/EventDetailsModal';
@@ -339,6 +340,9 @@ export default function App() {
               events={pastEvents}
               onOpenModal={(event) => setSelectedEvent(event)}
             />
+
+            {/* Bottom Section: Highlights from Campus */}
+            <CampusHighlights />
           </main>
         </>
       )}
