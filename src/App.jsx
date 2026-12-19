@@ -17,7 +17,7 @@ import RegistrationConfirmation from './components/RegistrationConfirmation';
 
 export default function App() {
   const [pathname, setPathname] = useState(() => window.location.pathname);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(true);
   const [activeNav, setActiveNav] = useState(() =>
     window.location.pathname.startsWith('/clubs') ? 'clubs' : 'events'
   );
