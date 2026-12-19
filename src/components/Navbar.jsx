@@ -5,7 +5,6 @@ import {
   Moon,
   Menu,
   X,
-  Compass,
   GraduationCap,
   LogIn,
   LogOut,
@@ -104,7 +103,7 @@ export default function Navbar({
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Left: Logo & Wordmark */}
+        {/* Left: Logo */}
         <a
           href="#top"
           onClick={(e) => {
@@ -112,12 +111,14 @@ export default function Navbar({
             window.scrollTo({ top: 0, behavior: 'smooth' });
             onSelectNav('events');
           }}
-          className="flex items-center gap-2.5 text-neutral-900 transition-opacity hover:opacity-80 dark:text-neutral-100"
+          aria-label="Campus Hub Home"
+          className="flex shrink-0 items-center transition-opacity hover:opacity-80"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-900 text-white shadow-xs dark:border-neutral-700 dark:bg-neutral-100 dark:text-neutral-900">
-            <Compass className="h-5 w-5" strokeWidth={2} />
-          </span>
-          <span className="text-lg font-semibold tracking-tight">Campus Hub</span>
+          <img
+            src="/logo.png"
+            alt="Campus Hub"
+            className="h-8 w-auto object-contain sm:h-10 dark:invert"
+          />
         </a>
 
         {/* Center: Navigation Links (Desktop) */}

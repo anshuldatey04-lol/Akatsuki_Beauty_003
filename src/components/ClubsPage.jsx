@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search,
   X,
@@ -6,16 +6,88 @@ import {
   Calendar,
   Sparkles,
   Users,
+  Play,
+  Pause,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { CLUB_CATEGORIES, CLUBS } from '../data/clubs';
 import { isEventExpired } from '../utils/eventStatus';
+
+const CLUB_HERO_SLIDES = [
+  {
+    id: 'clubs-slide-1',
+    clubId: 'gdg-mit',
+    media: '/hero/slide-2.png',
+    alt: 'MIT Campus Clubs',
+    headline: 'FIND YOUR CLUB, FUEL YOUR PASSION.',
+    description:
+      'From engineering builders and autonomous flight teams to cultural collectives and social impact chapters — explore student-led communities across MIT.',
+  },
+  {
+    id: 'clubs-slide-2',
+    clubId: 'design-club-mit',
+    media: '/hero/slide-3.png',
+    alt: 'Art & Craft Society and Design Club',
+    headline: 'DESIGN. CRAFT. COLLABORATE.',
+    description:
+      'Join Art-Soc & Design Club for studio sessions, visual storytelling, campus zines, and multidisciplinary creative showcases.',
+  },
+  {
+    id: 'clubs-slide-3',
+    clubId: 'cultural-club-mit',
+    media: '/posters/art-culture.jpg',
+    alt: 'Cultural Club Campus Fest',
+    headline: 'THE PULSE OF CAMPUS CULTURE.',
+    description:
+      'Music, theatre, dance, and flagship campus festivals curated by students who bring every stage to life.',
+  },
+  {
+    id: 'clubs-slide-4',
+    clubId: 'robotics-club-mit',
+    media: '/posters/drone-workshop.jpg',
+    alt: 'Robotics and AERO Club',
+    headline: 'BUILDERS OF TOMORROW.',
+    description:
+      'Prototype autonomous rovers, tune flight controllers, and ship real-world hardware & software with peer mentors.',
+  },
+  {
+    id: 'clubs-slide-5',
+    clubId: 'sports-club-mit',
+    media: '/posters/freshers.jpg',
+    alt: 'MIT Sports Club',
+    headline: 'COMPETE. LEAD. BELONG.',
+    description:
+      'Floodlight leagues, inter-hostel tournaments, and campus-wide athletic communities open to every student.',
+  },
+];
 
 export default function ClubsPage({ events, onSelectClub, onOpenEventModal }) {
   const [selectedCategory, setSelectedCategory] = useState('All Clubs');
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyOpenRecruitment, setOnlyOpenRecruitment] = useState(false);
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [isHeroPlaying, setIsHeroPlaying] = useState(true);
 
   const discoveryRef = useRef(null);
+
+  useEffect(() => {
+    if (!isHeroPlaying) return;
+    const timer = setInterval(() => {
+      setHeroIndex((prev) => (prev + 1) % CLUB_HERO_SLIDES.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [isHeroPlaying]);
+
+  const handleHeroPrev = () => {
+    setHeroIndex((prev) => (prev - 1 + CLUB_HERO_SLIDES.length) % CLUB_HERO_SLIDES.length);
+  };
+
+  const handleHeroNext = () => {
+    setHeroIndex((prev) => (prev + 1) % CLUB_HERO_SLIDES.length);
+  };
+
+  const currentHeroSlide = CLUB_HERO_SLIDES[heroIndex];
 
   const upcomingEventsByClub = useMemo(() => {
     const map = new Map();
@@ -62,35 +134,125 @@ export default function ClubsPage({ events, onSelectClub, onOpenEventModal }) {
 
   return (
     <div>
-      {/* Hero Section */}
-      <section className="relative h-[68vh] min-h-[440px] max-h-[680px] w-full overflow-hidden bg-neutral-950">
-        <img
-          src="/hero/slide-2.png"
-          alt="MIT Campus"
-          className="h-full w-full object-cover"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-black/55" />
+      {/* Full-Width Animated Hero Section (matching Events Hero) */}
+      <section
+        className="relative h-[86vh] min-h-[540px] max-h-[880px] w-full overflow-hidden bg-black"
+        aria-label="MIT Clubs Hero"
+      >
+        {CLUB_HERO_SLIDES.map((slide, idx) => {
+          const isActive = idx === heroIndex;
+          return (
+            <div
+              key={slide.id}
+              aria-hidden={!isActive}
+              className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+                isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
+              }`}
+            >
+              <img
+                key={isActive && isHeroPlaying ? `${slide.id}-active` : slide.id}
+                src={slide.media}
+                alt={slide.alt}
+                className={`h-full w-full object-cover ${
+                  isActive && isHeroPlaying ? 'animate-hero-motion' : ''
+                }`}
+              />
+            </div>
+          );
+        })}
 
-        <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-14 sm:px-6 sm:pb-16 lg:px-8">
-          <div className="max-w-2xl">
-            <h1 className="font-sf-display text-4xl font-black tracking-tight text-white sm:text-5xl md:text-6xl">
-              Find Your Club, Fuel Your Passion.
+        <div className="pointer-events-none absolute inset-0 bg-black/45" />
+
+        {/* Lower-Middle Centered Content */}
+        <div className="relative z-10 flex h-full w-full flex-col items-center justify-end px-4 pb-20 text-center sm:px-6 sm:pb-24">
+          <div className="mx-auto max-w-3xl">
+            <h1 className="font-sf-display text-4xl font-black uppercase leading-[0.95] tracking-[-0.03em] text-white sm:text-6xl md:text-7xl">
+              {currentHeroSlide.headline}
             </h1>
-            <p className="font-sf-text mt-4 text-sm leading-relaxed text-neutral-200 sm:text-base">
-              From engineering builders and autonomous flight teams to cultural collectives and
-              social impact chapters — explore student-led communities across MIT.
+
+            <p className="font-sf-text mx-auto mt-4 max-w-xl text-sm font-normal leading-relaxed text-white/90 sm:text-base">
+              {currentHeroSlide.description}
             </p>
-            <div className="mt-6">
+
+            <div className="font-sf-text mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={scrollToDiscovery}
-                className="font-sf-text inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition-colors hover:bg-neutral-200 cursor-pointer"
+                className="rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-neutral-950 transition-colors duration-200 hover:bg-neutral-200 cursor-pointer"
               >
                 Explore Clubs
-                <ArrowRight className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onSelectClub(currentHeroSlide.clubId)}
+                className="rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-neutral-950 transition-colors duration-200 hover:bg-neutral-200 cursor-pointer"
+              >
+                View Club
               </button>
             </div>
           </div>
+        </div>
+
+        {/* Bottom Center: 5 Pagination Dots */}
+        <div
+          className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2"
+          role="tablist"
+          aria-label="Clubs hero slides"
+        >
+          {CLUB_HERO_SLIDES.map((slide, idx) => {
+            const isActive = idx === heroIndex;
+            return (
+              <button
+                key={slide.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={`Go to slide ${idx + 1}`}
+                onClick={() => setHeroIndex(idx)}
+                className={`h-2 w-2 rounded-full transition-all duration-300 cursor-pointer ${
+                  isActive
+                    ? 'scale-110 bg-white'
+                    : 'bg-white/45 hover:bg-white/75'
+                }`}
+              />
+            );
+          })}
+        </div>
+
+        {/* Bottom Right: Pause/Play & Prev/Next Circular Arrows */}
+        <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2 sm:right-8">
+          <button
+            type="button"
+            onClick={() => setIsHeroPlaying((prev) => !prev)}
+            aria-label={isHeroPlaying ? 'Pause carousel' : 'Play carousel'}
+            title={isHeroPlaying ? 'Pause' : 'Play'}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/70 bg-black/30 text-white transition-colors hover:bg-white hover:text-neutral-950 cursor-pointer"
+          >
+            {isHeroPlaying ? (
+              <Pause className="h-4 w-4" />
+            ) : (
+              <Play className="h-4 w-4 fill-current" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleHeroPrev}
+            aria-label="Previous slide"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-neutral-950 transition-colors hover:bg-white cursor-pointer"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleHeroNext}
+            aria-label="Next slide"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-neutral-950 transition-colors hover:bg-white cursor-pointer"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
       </section>
 
