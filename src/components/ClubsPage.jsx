@@ -161,24 +161,24 @@ export default function ClubsPage({ events, onSelectClub, onOpenEventModal }) {
           );
         })}
 
-        <div className="pointer-events-none absolute inset-0 bg-black/45" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/15" />
 
-        {/* Lower-Middle Centered Content */}
-        <div className="relative z-10 flex h-full w-full flex-col items-center justify-end px-4 pb-20 text-center sm:px-6 sm:pb-24">
-          <div className="mx-auto max-w-3xl">
-            <h1 className="font-sf-display text-4xl font-black uppercase leading-[0.95] tracking-[-0.03em] text-white sm:text-6xl md:text-7xl">
+        {/* Bottom-Centered Compact Content (Nike-style) */}
+        <div className="relative z-10 flex h-full w-full flex-col items-center justify-end px-4 pb-14 text-center sm:px-6 sm:pb-16">
+          <div className="mx-auto max-w-2xl">
+            <h1 className="font-sf-display text-2xl font-black uppercase leading-none tracking-[-0.02em] text-white sm:text-4xl md:text-[44px]">
               {currentHeroSlide.headline}
             </h1>
 
-            <p className="font-sf-text mx-auto mt-4 max-w-xl text-sm font-normal leading-relaxed text-white/90 sm:text-base">
+            <p className="font-sf-text mx-auto mt-2.5 max-w-xl text-xs font-normal leading-snug text-white/90 sm:text-sm">
               {currentHeroSlide.description}
             </p>
 
-            <div className="font-sf-text mt-6 flex flex-wrap items-center justify-center gap-3">
+            <div className="font-sf-text mt-4 flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={scrollToDiscovery}
-                className="rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-neutral-950 transition-colors duration-200 hover:bg-neutral-200 cursor-pointer"
+                className="rounded-full bg-white px-5 py-2 text-xs font-semibold text-neutral-950 transition-colors duration-200 hover:bg-neutral-200 sm:text-sm cursor-pointer"
               >
                 Explore Clubs
               </button>
@@ -186,7 +186,7 @@ export default function ClubsPage({ events, onSelectClub, onOpenEventModal }) {
               <button
                 type="button"
                 onClick={() => onSelectClub(currentHeroSlide.clubId)}
-                className="rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-neutral-950 transition-colors duration-200 hover:bg-neutral-200 cursor-pointer"
+                className="rounded-full bg-white px-5 py-2 text-xs font-semibold text-neutral-950 transition-colors duration-200 hover:bg-neutral-200 sm:text-sm cursor-pointer"
               >
                 View Club
               </button>
