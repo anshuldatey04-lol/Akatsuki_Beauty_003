@@ -156,7 +156,14 @@ export default function Navbar({
 
           <button
             type="button"
-            onClick={onToggleDarkMode}
+            onClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const origin =
+                e.clientX || e.clientY
+                  ? { x: e.clientX, y: e.clientY }
+                  : { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+              onToggleDarkMode(origin);
+            }}
             aria-label="Toggle theme"
             title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
             className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 transition-all hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-white cursor-pointer"

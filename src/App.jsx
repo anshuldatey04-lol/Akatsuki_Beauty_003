@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { EVENTS } from './data/events';
 import { CLUBS } from './data/clubs';
 import { getEventStatus, getEventStatusPriority, isEventExpired } from './utils/eventStatus';
+import { runInkThemeTransition } from './utils/inkThemeTransition';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import SearchBar from './components/SearchBar';
@@ -196,6 +198,24 @@ export default function App() {
     setSortBy('upcoming');
   };
 
+  const handleToggleDarkMode = useCallback((origin) => {
+    const toggle = () => {
+      flushSync(() => {
+        setDarkMode((prev) => {
+          const next = !prev;
+          document.documentElement.classList.toggle('dark', next);
+          return next;
+        });
+      });
+    };
+
+    if (origin && typeof origin.x === 'number' && typeof origin.y === 'number') {
+      runInkThemeTransition(origin, toggle);
+    } else {
+      toggle();
+    }
+  }, []);
+
   const handleFocusSearch = () => {
     if (pathname !== '/') {
       navigateTo('/');
@@ -247,7 +267,7 @@ export default function App() {
     >
       <Navbar
         darkMode={darkMode}
-        onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+        onToggleDarkMode={handleToggleDarkMode}
         onFocusSearch={handleFocusSearch}
         activeNav={activeNav}
         onSelectNav={handleSelectNav}
