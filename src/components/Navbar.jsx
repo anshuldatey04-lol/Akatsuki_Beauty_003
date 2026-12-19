@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Search, Sun, Moon, User, Menu, X, Compass } from 'lucide-react';
 
 export default function Navbar({
@@ -9,6 +9,26 @@ export default function Navbar({
   onSelectNav,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      if (currentScrollY <= 16) {
+        setIsVisible(true);
+      } else if (currentScrollY > lastScrollY.current + 4) {
+        setIsVisible(false);
+        setMobileMenuOpen(false);
+      } else if (currentScrollY < lastScrollY.current - 4) {
+        setIsVisible(true);
+      }
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const navLinks = [
     { id: 'events', label: 'Events' },
@@ -22,7 +42,11 @@ export default function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-neutral-200/80 bg-white/85 backdrop-blur-md transition-colors dark:border-neutral-800/80 dark:bg-neutral-950/85">
+    <header
+      className={`sticky top-0 z-40 w-full bg-transparent transition-transform duration-300 ease-out ${
+        isVisible ? 'translate-y-0' : '-translate-y-full'
+      }`}
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Left: Logo & Wordmark */}
         <a

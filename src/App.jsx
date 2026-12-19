@@ -1,19 +1,28 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EVENTS } from './data/events';
+import { CLUBS } from './data/clubs';
+import { getEventStatus, isEventExpired } from './utils/eventStatus';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import SearchBar from './components/SearchBar';
 import FeaturedEvent from './components/FeaturedEvent';
 import CategoryFilters from './components/CategoryFilters';
 import EventGrid from './components/EventGrid';
+import PastEventsSection from './components/PastEventsSection';
+import ClubsPage from './components/ClubsPage';
+import ClubDetailsPage from './components/ClubDetailsPage';
 import EventDetailsModal from './components/EventDetailsModal';
 import RegistrationConfirmation from './components/RegistrationConfirmation';
 
 export default function App() {
+  const [pathname, setPathname] = useState(() => window.location.pathname);
   const [darkMode, setDarkMode] = useState(false);
-  const [activeNav, setActiveNav] = useState('events');
+  const [activeNav, setActiveNav] = useState(() =>
+    window.location.pathname.startsWith('/clubs') ? 'clubs' : 'events'
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedStatus, setSelectedStatus] = useState('All');
   const [sortBy, setSortBy] = useState('upcoming');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -25,9 +34,28 @@ export default function App() {
   const searchInputRef = useRef(null);
   const allEventsRef = useRef(null);
 
+  const navigateTo = useCallback((nextPath) => {
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+      setPathname(nextPath);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  // Listen to browser back/forward
+  useEffect(() => {
+    const handlePopState = () => {
+      const next = window.location.pathname;
+      setPathname(next);
+      setActiveNav(next.startsWith('/clubs') ? 'clubs' : 'events');
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   // Brief initial skeleton loading state
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 300);
+    const timer = setTimeout(() => setIsLoading(false), 250);
     return () => clearTimeout(timer);
   }, []);
 
@@ -48,8 +76,19 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [confirmation]);
 
+  const isClubsIndex = pathname === '/clubs' || pathname === '/clubs/';
+  const clubMatch = pathname.match(/^\/clubs\/([^/]+)\/?$/);
+  const activeClubId = clubMatch ? decodeURIComponent(clubMatch[1]) : null;
+  const activeClub = useMemo(
+    () => (activeClubId ? CLUBS.find((c) => c.id === activeClubId) || null : null),
+    [activeClubId]
+  );
+
   const featuredEvent = useMemo(
-    () => EVENTS.find((e) => e.isFeatured) || EVENTS[0],
+    () =>
+      EVENTS.find((e) => !isEventExpired(e) && e.id === 'gdg-winter-buildathon') ||
+      EVENTS.find((e) => !isEventExpired(e)) ||
+      EVENTS[0],
     []
   );
 
@@ -57,6 +96,14 @@ export default function App() {
     () =>
       EVENTS.filter((e) => e.isTrending).sort(
         (a, b) => (a.trendingOrder || 99) - (b.trendingOrder || 99)
+      ),
+    []
+  );
+
+  const pastEvents = useMemo(
+    () =>
+      EVENTS.filter((e) => isEventExpired(e)).sort(
+        (a, b) => new Date(b.endAt) - new Date(a.endAt)
       ),
     []
   );
@@ -79,9 +126,16 @@ export default function App() {
     });
   }, [searchQuery, selectedCategory]);
 
-  // Filtered & sorted events for All Events grid
+  // Filtered & sorted events for All Events grid (includes status filter)
   const filteredAndSortedEvents = useMemo(() => {
-    const list = [...searchResults];
+    const list = searchResults.filter((event) => {
+      if (selectedStatus === 'All') return true;
+      const status = getEventStatus(event);
+      if (selectedStatus === 'Upcoming') return status === 'upcoming';
+      if (selectedStatus === 'Ongoing') return status === 'ongoing';
+      if (selectedStatus === 'Past Events') return status === 'expired';
+      return true;
+    });
 
     if (sortBy === 'upcoming') {
       list.sort((a, b) => new Date(a.dateSort) - new Date(b.dateSort));
@@ -96,7 +150,7 @@ export default function App() {
     }
 
     return list;
-  }, [searchResults, sortBy, interestedIds]);
+  }, [searchResults, selectedStatus, sortBy, interestedIds]);
 
   const handleToggleInterested = (eventId) => {
     setInterestedIds((prev) => {
@@ -111,6 +165,7 @@ export default function App() {
   };
 
   const handleRegister = (event) => {
+    if (isEventExpired(event)) return;
     setRegisteredIds((prev) => {
       if (prev.has(event.id)) return prev;
       const next = new Set(prev);
@@ -127,15 +182,21 @@ export default function App() {
   const handleClearFilters = () => {
     setSearchQuery('');
     setSelectedCategory('All');
+    setSelectedStatus('All');
     setSortBy('upcoming');
   };
 
   const handleFocusSearch = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (pathname !== '/') {
+      navigateTo('/');
+      setActiveNav('events');
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     setTimeout(() => {
       searchInputRef.current?.focus();
       setIsDropdownOpen(true);
-    }, 150);
+    }, 200);
   };
 
   const handleScrollToEvents = () => {
@@ -144,9 +205,23 @@ export default function App() {
 
   const handleSelectNav = (navId) => {
     setActiveNav(navId);
+    if (navId === 'clubs') {
+      navigateTo('/clubs');
+      return;
+    }
+
+    if (pathname !== '/') {
+      navigateTo('/');
+      if (navId === 'community') {
+        setSelectedCategory('Cultural');
+      } else {
+        setSelectedCategory('All');
+      }
+      setTimeout(() => handleScrollToEvents(), 200);
+      return;
+    }
+
     if (navId === 'events') {
-      handleScrollToEvents();
-    } else if (navId === 'clubs') {
       setSelectedCategory('All');
       handleScrollToEvents();
     } else if (navId === 'community') {
@@ -168,67 +243,96 @@ export default function App() {
         onSelectNav={handleSelectNav}
       />
 
-      {/* Full-Width Cinematic Hero Section */}
-      <HeroSection
-        onExploreEvents={handleScrollToEvents}
-        onSeeDetails={(eventId) => {
-          const target = EVENTS.find((e) => e.id === eventId);
-          if (target) setSelectedEvent(target);
-        }}
-      />
-
-      <main className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-        {/* Search Bar & Trending in Campus Dropdown */}
-        <SearchBar
-          inputRef={searchInputRef}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
-          isDropdownOpen={isDropdownOpen}
-          onOpenDropdown={() => setIsDropdownOpen(true)}
-          onCloseDropdown={() => setIsDropdownOpen(false)}
-          trendingEvents={trendingEvents}
-          searchResults={searchResults}
-          onSelectEvent={(event) => setSelectedEvent(event)}
-          onViewAllResults={handleScrollToEvents}
+      {isClubsIndex ? (
+        <ClubsPage
+          events={EVENTS}
+          onSelectClub={(clubId) => navigateTo(`/clubs/${clubId}`)}
+          onOpenEventModal={(event) => setSelectedEvent(event)}
         />
-
-        {/* Featured Event Banner */}
-        <FeaturedEvent
-          event={featuredEvent}
-          isRegistered={registeredIds.has(featuredEvent.id)}
+      ) : activeClubId ? (
+        <ClubDetailsPage
+          club={activeClub}
+          events={EVENTS}
+          interestedIds={interestedIds}
+          registeredIds={registeredIds}
+          onToggleInterested={handleToggleInterested}
           onRegister={handleRegister}
-          onViewDetails={(event) => setSelectedEvent(event)}
+          onOpenEventModal={(event) => setSelectedEvent(event)}
+          onBackToClubs={() => navigateTo('/clubs')}
         />
-
-        {/* All Events Discovery Grid */}
-        <section
-          id="all-events"
-          ref={allEventsRef}
-          className="scroll-mt-20 pt-10 sm:pt-12"
-          aria-label="All Events"
-        >
-          <CategoryFilters
-            selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
-            sortBy={sortBy}
-            onSortChange={setSortBy}
-            totalCount={filteredAndSortedEvents.length}
+      ) : (
+        <>
+          {/* Full-Width Cinematic Hero Section */}
+          <HeroSection
+            onExploreEvents={handleScrollToEvents}
+            onSeeDetails={(eventId) => {
+              const target = EVENTS.find((e) => e.id === eventId);
+              if (target) setSelectedEvent(target);
+            }}
           />
 
-          <EventGrid
-            events={filteredAndSortedEvents}
-            isLoading={isLoading}
-            interestedIds={interestedIds}
-            registeredIds={registeredIds}
-            onToggleInterested={handleToggleInterested}
-            onRegister={handleRegister}
-            onOpenModal={(event) => setSelectedEvent(event)}
-            onClearFilters={handleClearFilters}
-          />
-        </section>
-      </main>
+          <main className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+            {/* Search Bar & Trending in Campus Dropdown */}
+            <SearchBar
+              inputRef={searchInputRef}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              selectedCategory={selectedCategory}
+              onCategoryChange={setSelectedCategory}
+              isDropdownOpen={isDropdownOpen}
+              onOpenDropdown={() => setIsDropdownOpen(true)}
+              onCloseDropdown={() => setIsDropdownOpen(false)}
+              trendingEvents={trendingEvents}
+              searchResults={searchResults}
+              onSelectEvent={(event) => setSelectedEvent(event)}
+              onViewAllResults={handleScrollToEvents}
+            />
+
+            {/* Featured Event Banner */}
+            <FeaturedEvent
+              event={featuredEvent}
+              isRegistered={registeredIds.has(featuredEvent.id)}
+              onRegister={handleRegister}
+              onViewDetails={(event) => setSelectedEvent(event)}
+            />
+
+            {/* All Events Discovery Grid */}
+            <section
+              id="all-events"
+              ref={allEventsRef}
+              className="scroll-mt-20 pt-10 sm:pt-12"
+              aria-label="All Events"
+            >
+              <CategoryFilters
+                selectedCategory={selectedCategory}
+                onSelectCategory={setSelectedCategory}
+                selectedStatus={selectedStatus}
+                onSelectStatus={setSelectedStatus}
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+                totalCount={filteredAndSortedEvents.length}
+              />
+
+              <EventGrid
+                events={filteredAndSortedEvents}
+                isLoading={isLoading}
+                interestedIds={interestedIds}
+                registeredIds={registeredIds}
+                onToggleInterested={handleToggleInterested}
+                onRegister={handleRegister}
+                onOpenModal={(event) => setSelectedEvent(event)}
+                onClearFilters={handleClearFilters}
+              />
+            </section>
+
+            {/* Past Events & Workshops Section */}
+            <PastEventsSection
+              events={pastEvents}
+              onOpenModal={(event) => setSelectedEvent(event)}
+            />
+          </main>
+        </>
+      )}
 
       {/* Footer */}
       <footer className="border-t border-neutral-200 bg-white py-8 text-center text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400">

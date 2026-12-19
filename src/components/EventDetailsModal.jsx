@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { X, Calendar, Clock, MapPin, Users, Heart, Check } from 'lucide-react';
+import { getEventStatus } from '../utils/eventStatus';
 
 export default function EventDetailsModal({
   event,
@@ -28,6 +29,9 @@ export default function EventDetailsModal({
 
   if (!event) return null;
 
+  const status = getEventStatus(event);
+  const isExpired = status === 'expired';
+
   const displayedInterestedCount =
     event.interestedCount + (isInterested ? 1 : 0);
 
@@ -54,12 +58,21 @@ export default function EventDetailsModal({
         </button>
 
         {/* Left: Large Event Poster */}
-        <div className="relative h-64 w-full shrink-0 bg-neutral-100 md:h-auto md:w-5/12 dark:bg-neutral-900">
+        <div
+          className={`relative h-64 w-full shrink-0 bg-neutral-100 md:h-auto md:w-5/12 dark:bg-neutral-900 ${
+            isExpired ? 'grayscale' : ''
+          }`}
+        >
           <img
             src={event.poster}
             alt={event.title}
             className="h-full w-full object-cover"
           />
+          {isExpired && (
+            <span className="absolute left-4 top-4 rounded-full bg-neutral-950/90 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-neutral-200">
+              EXPIRED
+            </span>
+          )}
         </div>
 
         {/* Right: Event Details */}
@@ -110,52 +123,60 @@ export default function EventDetailsModal({
           {/* Footer Actions */}
           <div className="mt-6">
             <div className="mb-3 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
-              <span>Campus interest</span>
+              <span>{isExpired ? 'Historical interest' : 'Campus interest'}</span>
               <span className="font-semibold text-neutral-900 dark:text-neutral-100">
                 {displayedInterestedCount} students interested
               </span>
             </div>
 
-            {isRegistered && (
-              <div className="mb-3 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs font-medium text-neutral-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200">
-                You&apos;re registered! See you at the event.
+            {isExpired ? (
+              <div className="rounded-xl border border-neutral-200 bg-neutral-100 px-4 py-3 text-center text-xs font-medium text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
+                This event has ended. Registration is closed.
               </div>
-            )}
-
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => onToggleInterested(event.id)}
-                className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                  isInterested
-                    ? 'border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900'
-                    : 'border-neutral-200 bg-white text-neutral-800 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200 dark:hover:border-neutral-700 dark:hover:bg-neutral-900'
-                }`}
-              >
-                <Heart className={`h-4 w-4 ${isInterested ? 'fill-current' : ''}`} />
-                {isInterested ? 'Interested' : 'Mark Interested'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onRegister(event)}
-                disabled={isRegistered}
-                className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                  isRegistered
-                    ? 'border border-neutral-200 bg-neutral-100 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 cursor-default'
-                    : 'bg-neutral-900 text-white hover:bg-neutral-800 active:scale-[0.98] dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200'
-                }`}
-              >
-                {isRegistered ? (
-                  <>
-                    <Check className="h-4 w-4" />
-                    Registered
-                  </>
-                ) : (
-                  'Register Now'
+            ) : (
+              <>
+                {isRegistered && (
+                  <div className="mb-3 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs font-medium text-neutral-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200">
+                    You&apos;re registered! See you at the event.
+                  </div>
                 )}
-              </button>
-            </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onToggleInterested(event.id)}
+                    className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                      isInterested
+                        ? 'border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900'
+                        : 'border-neutral-200 bg-white text-neutral-800 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200 dark:hover:border-neutral-700 dark:hover:bg-neutral-900'
+                    }`}
+                  >
+                    <Heart className={`h-4 w-4 ${isInterested ? 'fill-current' : ''}`} />
+                    {isInterested ? 'Interested' : 'Mark Interested'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onRegister(event)}
+                    disabled={isRegistered}
+                    className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                      isRegistered
+                        ? 'border border-neutral-200 bg-neutral-100 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 cursor-default'
+                        : 'bg-neutral-900 text-white hover:bg-neutral-800 active:scale-[0.98] dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200'
+                    }`}
+                  >
+                    {isRegistered ? (
+                      <>
+                        <Check className="h-4 w-4" />
+                        Registered
+                      </>
+                    ) : (
+                      'Register Now'
+                    )}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
